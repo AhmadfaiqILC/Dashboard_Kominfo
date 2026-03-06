@@ -1,0 +1,15 @@
+import pandas as pd
+import geopandas as gpd
+
+# 1. Baca data tabel murni Anda (misal format CSV atau Excel)
+df_data_jatim = pd.read_csv('data_bersih_opendatajatim.csv')
+
+# 2. Baca file GeoJSON (misal Anda sudah punya GeoJSON level desa/kabupaten)
+gdf_peta = gpd.read_file('peta_wilayah.geojson')
+
+# 3. Gabungkan (Merge) berdasarkan nama kolom yang sama
+# Misal nama kolomnya 'nama_wilayah' di kedua file
+gdf_gabungan = gdf_peta.merge(df_data_jatim, on='nama_wilayah', how='left')
+
+# 4. Simpan menjadi file GeoJSON BARU yang sudah berisi metrik data Anda
+gdf_gabungan.to_file('peta_siap_dashboard.geojson', driver='GeoJSON')

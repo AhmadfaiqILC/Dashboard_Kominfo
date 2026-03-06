@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Kabupaten/Kota Jawa Timur</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: Arial, sans-serif;
+        }
+        #map { 
+            width: 100vw; 
+            height: 100vh; /* Membuat peta tampil sepenuh layar */
+        }
+        .header {
+            position: absolute;
+            top: 10px;
+            left: 50px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        h2, p { margin: 0; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>Peta Provinsi Jawa Timur</h2>
+        <p>Visualisasi Batas Wilayah Kabupaten/Kota</p>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // 1. Inisialisasi peta, atur titik tengah (koordinat Jatim) dan level zoom
+        const map = L.map('map').setView([-7.7, 112.5], 8);
+
+        // 2. Tambahkan Basemap (Peta Dasar) dari OpenStreetMap
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // 3. Memuat dan menampilkan file GeoJSON
+        // Pastikan nama file di bawah ini SAMA PERSIS dengan file yang Anda miliki
+        fetch('Kabupaten-Kota (Provinsi Jawa Timur).geojson')
+            .then(response => response.json())
+            .then(data => {
+                L.geoJSON(data, {
+                    // Mengatur gaya garis dan warna area
+                    style: function (feature) {
+                        return {
+                            color: "#2c3e50", // Warna garis batas
+                            weight: 2,        // Ketebalan garis
+                            opacity: 1,
+                            fillColor: "#3498db", // Warna isian
+                            fillOpacity: 0.3      // Transparansi isian
+                        };
+                    },
+                    // Menambahkan interaksi popup saat diklik
+                    onEachFeature: function (feature, layer) {
+                        // Mengambil nama dari properti 'TYPE_2' (Kabupaten/Kota) dan 'NAME_2' (Nama daerah)
+                        if (feature.properties && feature.properties.NAME_2) {
+                            let namaDaerah = feature.properties.TYPE_2 + " " + feature.properties.NAME_2;
+                            layer.bindPopup("<b>" + namaDaerah + "</b>");
+
+                                onEachFeature: function (feature, layer) {
+                                // Karena sudah digabung di Python, kolom dari tabel murni Anda 
+                                // kini masuk ke dalam feature.properties
+                                if (feature.properties) {
+                                    let namaDaerah = feature.properties.nama_wilayah;
+                                    
+                                    // Memanggil metrik dari tabel Anda (misal nama kolomnya 'jumlah_fasilitas')
+                                    let nilaiData = feature.properties.jumlah_fasilitas; 
+                                    
+                                    // Membentuk tampilan Pop-up
+                                    let isiPopUp = `
+                                        <div style="font-family: Arial;">
+                                            <h4 style="margin:0 0 5px 0;">${namaDaerah}</h4>
+                                            <p style="margin:0;">Jumlah Fasilitas: <b>${nilaiData}</b></p>
+                                        </div>
+                                    `;
+                                    
+                                    layer.bindPopup(isiPopUp);
+                                }
+                            }
+
+                            layer.bindPopup(infoPopUp);
+                        }
+                    }
+                }).addTo(map);
+            })
+            .catch(error => {
+                console.error('Error memuat file GeoJSON:', error);
+                alert("Gagal memuat peta. Pastikan Anda menjalankan ini lewat Local Server.");
+            });
+    </script>
+</body>
+</html>
