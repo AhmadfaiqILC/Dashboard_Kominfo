@@ -1,0 +1,6 @@
+LOAD DATA INFILE '/path/ke/data_bersih.csv'
+INTO TABLE nama_tabel
+FIELDS TERMINATED BY ','
+ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;
